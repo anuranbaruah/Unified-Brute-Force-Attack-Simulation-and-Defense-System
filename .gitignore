@@ -1,0 +1,30 @@
+# Environment
+.env
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+venv/
+.venv/
+
+# App runtime
+uploads/
+private_key.pem
+public_key.pem
+twofa_secrets.json
+
+# Logs
+*.log
+caught.txt
+blocked_ips.txt
+bruteforce_progress.log
+
+# Generated QR codes (may contain user emails in filenames)
+static/qrcodes/
+static/qr_*.png
+
+# OS
+.DS_Store
+Thumbs.db

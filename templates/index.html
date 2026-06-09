@@ -1,0 +1,175 @@
+{% extends "layout.html" %}
+{% block body %}
+
+{% if not session.get('user') %}
+<nav class="navbar navbar-dark bg-dark fixed-top">
+  <div class="container-fluid m-0 p-0">
+    <span class="navbar-brand mb-0 h1 ms-4">CryptShield</span>
+  </div>
+</nav>
+
+<div class="main-bg d-flex justify-content-center align-items-center">
+  <div class="text-center p-5 shadow-lg rounded bg-white bg-opacity-75">
+    <h1 class="mb-4 fw-bold">Welcome to CryptShield</h1>
+    <p class="mb-4">Securely encrypt, decrypt, and manage your files.</p>
+    <a href="{{ url_for('login') }}" class="btn btn-dark btn-lg">
+      <img src="https://developers.google.com/identity/images/g-logo.png" width="24" style="margin-right:8px;">
+      Login with Google
+    </a>
+  </div>
+</div>
+
+<style>
+  html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    width: 100%;
+    overflow: hidden;
+  }
+  .main-bg {
+    background-image: url('https://png.pngtree.com/thumb_back/fh260/background/20210828/pngtree-digital-code-encryption-dark-blue-technology-background-image_770047.jpg');
+    background-size: cover;
+    background-position: center center;
+    background-repeat: no-repeat;
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    display: flex; justify-content: center; align-items: center;
+    box-sizing: border-box;
+    z-index: 0;
+  }
+  .text-center { position: relative; z-index: 1; }
+  .bg-opacity-75 { background-color: rgba(255, 255, 255, 0.85); }
+  .navbar { position: fixed; top: 0; width: 100%; z-index: 10; }
+</style>
+
+{% else %}
+
+
+
+<!-- push content below fixed navbar -->
+<div style="height:64px;"></div>
+
+<h1 class="mb-4 text-center" style="font-family: 'Arial black', sans-serif; color: #fdfbff;">
+  File Encryption / Decryption
+</h1>
+
+<div class="row g-4">
+  <!-- LEFT COLUMN -->
+  <div class="col-md-6">
+
+    <!-- Encrypt -->
+    <div class="card p-4 rounded-3 shadow-sm" style="border: 1px solid #9aafc5; background-color: #e1e9f1;">
+      <h5 class="mb-3 text-center" style="color: #343a40;">Encrypt a file</h5>
+      <form action="{{ url_for('encrypt_file') }}" method="post" enctype="multipart/form-data" autocomplete="off">
+        <input type="text" name="fake_user_enc" style="display:none" autocomplete="username">
+        <input type="password" name="fake_pass_enc" style="display:none" autocomplete="new-password">
+
+        <div class="mb-3">
+          <label class="form-label" style="color: #495057;">Select file</label>
+          <input class="form-control" type="file" name="file" />
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label" style="color: #495057;">Key (AES)</label>
+          <input class="form-control" type="text" name="key" placeholder="Enter AES key" autocomplete="off"
+                 readonly onfocus="this.removeAttribute('readonly');">
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label" style="color: #495057;">Encryption password</label>
+          <input class="form-control" type="password" name="password" placeholder="Enter password" autocomplete="new-password"
+                 readonly onfocus="this.removeAttribute('readonly');">
+        </div>
+
+        <button class="btn btn-primary w-100" style="background-color: #0d69fd; border-radius: 0.375rem; box-shadow: 0 2px 5px rgba(0,0,0,0.15);">
+          Encrypt
+        </button>
+      </form>
+    </div>
+
+    <!-- Lock -->
+    <div class="card shadow-sm p-4 mt-4 rounded-3" style="border: 1px solid #dee2e6; background-color: #e1e9f1;">
+      <h5 class="mb-3 text-center" style="color: #343a40;">Lock an encrypted file</h5>
+      <form action="{{ url_for('lock_file_route') }}" method="post" autocomplete="off">
+        <div class="mb-3">
+          <label class="form-label" style="color: #495057;">Filename in encrypted_files</label>
+          <input class="form-control" name="to_lock" autocomplete="off" placeholder="yourfile_enc.txt" />
+        </div>
+        <button class="btn w-100" style="background-color: #ffc107; border-radius: 0.375rem; box-shadow: 0 2px 5px rgba(0,0,0,0.15); color: #212529;">
+          Move to locked_files
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- RIGHT COLUMN -->
+  <div class="col-md-6">
+    <!-- Decrypt -->
+    <div class="card shadow-sm p-4 rounded-3" style="border: 1px solid #dee2e6; background-color: #e1e9f1;">
+      <h5 class="mb-3 text-center" style="color: #343a40;">Decrypt a locked file</h5>
+      <form action="{{ url_for('decrypt_file') }}" method="post" autocomplete="off">
+        <input type="text" name="fake_user_dec" style="display:none" autocomplete="username">
+        <input type="password" name="fake_pass_dec" style="display:none" autocomplete="new-password">
+
+        <div class="mb-3">
+          <label class="form-label" style="color: #495057;">Choose locked file</label>
+          <select class="form-select" name="choose_file">
+            <option value="">-- choose --</option>
+            {% for f in locked_files %}
+              <option value="{{ f }}">{{ f }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="mb-3">
+          <label class="form-label" style="color: #495057;">Key (AES)</label>
+          <input id="key_decrypt" class="form-control" name="key_decrypt" type="text" placeholder="Enter AES key" autocomplete="off"
+                 readonly onfocus="this.removeAttribute('readonly');">
+        </div>
+        <div class="mb-3">
+          <label class="form-label" style="color: #495057;">Decryption password</label>
+          <input id="password_decrypt" class="form-control" type="password" name="password_decrypt" placeholder="Enter password"
+                 autocomplete="new-password" readonly onfocus="this.removeAttribute('readonly');">
+        </div>
+        <button class="btn w-100" style="background-color: #198754; border-radius: 0.375rem; box-shadow: 0 2px 5px rgba(0,0,0,0.15); color: #fff;">
+          Decrypt
+        </button>
+      </form>
+    </div>
+
+    <!-- Admin brute-force -->
+    <div class="card shadow-sm p-4 mt-4 rounded-3" style="border: 1px solid #dee2e6; background-color: #e1e9f1;">
+      <h6 class="mb-3" style="color: #343a40;">Admin brute-force (ADMIN_TOKEN required)</h6>
+      <form action="{{ url_for('brute_force_endpoint') }}" method="post" autocomplete="off">
+        <div class="mb-3">
+          <label class="form-label" style="color: #495057;">Locked filename</label>
+          <input class="form-control" name="bf_file" autocomplete="off" />
+        </div>
+        <div class="mb-3">
+          <label class="form-label" style="color: #495057;">Maximum number of tries</label>
+          <input class="form-control" name="runs" value="1000" autocomplete="off" />
+        </div>
+        <div class="mb-3">
+          <label class="form-label" style="color: #495057;">Admin token</label>
+          <input class="form-control" name="admin_token" autocomplete="off" />
+        </div>
+        <button class="btn w-100" style="background-color: #dc3545; border-radius: 0.375rem; box-shadow: 0 2px 5px rgba(0,0,0,0.15); color: #fff;">
+          Start (Admin only)
+        </button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+window.addEventListener('DOMContentLoaded', function() {
+  ['key_enc','password_enc','key_decrypt','password_decrypt'].forEach(function(id){
+    const el = document.getElementById(id);
+    if (el) try { el.blur(); } catch(e) {}
+  });
+});
+</script>
+
+{% endif %}
+{% endblock %}

@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Two-Factor Authentication Setup</title>
+  <!-- Bootstrap 5 CDN -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body {
+      background: linear-gradient(135deg, #4a90e2, #9013fe);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      color: #fff;
+    }
+    .container-card {
+      background: rgba(0, 0, 0, 0.7);
+      padding: 30px;
+      border-radius: 15px;
+      text-align: center;
+      max-width: 400px;
+      width: 90%;
+    }
+    img.qr-code {
+      max-width: 200px;
+      margin: 20px 0;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.5);
+    }
+    input#otp {
+      text-align: center;
+      font-size: 1.2rem;
+      letter-spacing: 0.2rem;
+    }
+    button {
+      width: 100%;
+    }
+    pre {
+      background: #222;
+      padding: 10px;
+      border-radius: 5px;
+      overflow-x: auto;
+      color: #0f0;
+    }
+  </style>
+</head>
+<body>
+  <div class="container-card">
+    <h2 class="mb-3">Two-Factor Authentication</h2>
+
+    <!-- Flash messages (Bootstrap alerts) -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="mt-2 mb-3">
+          {% for category, message in messages %}
+            <div class="alert alert-{{ 'danger' if category == 'danger' else 'warning' if category == 'warning' else 'success' if category == 'success' else 'info' }} py-2 mb-2" role="alert">
+              {{ message }}
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    <p>Scan this QR with Google Authenticator (or Authy) or copy the code below into your app.</p>
+
+    <img src="data:image/png;base64,{{ qr_data }}" alt="QR code" class="qr-code">
+
+
+    <form action="{{ url_for('twofactor_verify') }}" method="post" class="mt-3">
+      <label for="otp" class="form-label">Enter the 6-digit code from your authenticator app:</label>
+      <input type="text" id="otp" name="otp" class="form-control mb-3" required pattern="\d{6}" maxlength="6" placeholder="- - - - - -"/>
+      <button type="submit" class="btn btn-primary">Verify</button>
+    </form>
+
+    <p class="mt-3 small">If your code fails, check clock sync on your phone and try again.</p>
+  </div>
+
+  <!-- Bootstrap 5 JS Bundle -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+{% extends "layout.html" %}
+{% block body %}
+<h3>{{ title }}</h3>
+<ul class="list-group">
+  {% for f in files %}
+    <li class="list-group-item d-flex justify-content-between align-items-center">
+      {{ f }}
+      <div>
+        <a class="btn btn-sm btn-outline-primary" href="{{ url_for('download_file', folder=folder, filename=f) }}">Download</a>
+      </div>
+    </li>
+  {% else %}
+    <li class="list-group-item">No files found.</li>
+  {% endfor %}
+</ul>
+{% endblock %}

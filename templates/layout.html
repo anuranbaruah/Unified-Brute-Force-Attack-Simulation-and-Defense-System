@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>CryptShield - File Encryption App</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+      body {
+        background: linear-gradient(135deg, #1e344d, #5c3489);
+        min-height: 100vh;
+      }
+      .navbar-brand {
+        font-weight: 700;
+        letter-spacing: 1px;
+      }
+      .content-wrapper {
+        max-width: 900px;
+        margin: 2rem auto;
+      }
+      .card {
+        border-radius: 1rem;
+      }
+      .alert {
+        border-radius: 0.75rem;
+      }
+
+      /* clock styling */
+      .nav-clock {
+        color: #f8f9fa;
+        font-weight: 600;
+        margin-right: 0.5rem;
+        min-width: 120px;
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+      }
+      @media (max-width: 575px) {
+        .nav-clock { display: none; } /* hide on very small screens */
+      }
+    </style>
+  </head>
+  <body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm">
+      <div class="container">
+        <a class="navbar-brand" href="{{ url_for('index') }}">CryptShield</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="navbarNav">
+          <ul class="navbar-nav ms-auto align-items-center">
+            {% if session.get('user') and session.get('2fa_verified') %}
+              <li class="nav-item me-2">
+                <a class="btn btn-outline-info btn-sm" href="{{ url_for('list_locked') }}">Locked Files</a>
+              </li>
+              <li class="nav-item me-2">
+                <a class="btn btn-outline-success btn-sm" href="{{ url_for('list_decrypted') }}">Decrypted Files</a>
+              </li>
+
+              <!-- clock -->
+              <li class="nav-item d-flex align-items-center me-2">
+                <div id="navClock" class="nav-clock" aria-live="polite" title="Asia/Kolkata time">--:--:--</div>
+              </li>
+
+              <li class="nav-item">
+                <a class="btn btn-outline-light btn-sm" href="{{ url_for('logout') }}">Logout</a>
+              </li>
+            {% elif session.get('user') %}
+              <li class="nav-item">
+                <a class="btn btn-warning btn-sm" href="{{ url_for('twofa_setup') }}">Complete 2FA</a>
+              </li>
+            {% endif %}
+          </ul>
+        </div>
+      </div>
+    </nav>
+
+    <div class="container content-wrapper">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          {% for category, msg in messages %}
+            <div class="alert alert-{{ category }} alert-dismissible fade show shadow-sm" role="alert">
+              {{ msg }}
+              <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+
+      {% block body %}
+      <div class="card shadow-sm p-4 text-center">
+        <h2>Welcome to CryptShield</h2>
+        <p class="text-muted">Securely encrypt and decrypt your files in a few clicks.</p>
+        <a href="{{ url_for('encrypt_file') }}" class="btn btn-primary me-2">Encrypt File</a>
+        <a href="{{ url_for('decrypt_file') }}" class="btn btn-success">Decrypt File</a>
+      </div>
+      {% endblock %}
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+      (function() {
+        const el = document.getElementById('navClock');
+        if (!el) return;
+
+        // Format time for Asia/Kolkata (IST). Falls back to local time if Intl with timezone not supported.
+        function formatIST(date) {
+          try {
+            const fmt = new Intl.DateTimeFormat([], {
+              timeZone: 'Asia/Kolkata',
+              hour: '2-digit',
+              minute: '2-digit',
+              second: '2-digit',
+              hour12: false
+            });
+            return fmt.format(date);
+          } catch (e) {
+            const hh = String(date.getHours()).padStart(2,'0');
+            const mm = String(date.getMinutes()).padStart(2,'0');
+            const ss = String(date.getSeconds()).padStart(2,'0');
+            return `${hh}:${mm}:${ss}`;
+          }
+        }
+
+        function tick() {
+          el.textContent = formatIST(new Date());
+        }
+
+        tick();
+        setInterval(tick, 1000);
+      })();
+    </script>
+  </body>
+</html>

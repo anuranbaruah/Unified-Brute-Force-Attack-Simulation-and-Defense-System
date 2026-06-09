@@ -1,0 +1,4 @@
+Flask==2.3.2
+cryptography==41.0.3
+requests==2.31.0
+twilio==8.0.0
